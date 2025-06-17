@@ -57,7 +57,34 @@ app.get('/featured', async (req,res)=>{
   }
 })
 
+//new collection 
 
+const myPostCollection = client.db("fact-flow").collection("myPosts");
+
+app.get('/myPosts', async (req, res) => {
+  const email = req.query.email;
+  if (!email) {
+    return res.status(400).send({ error: 'Email is required' });
+  }
+
+  try {
+    const myTasks = await myPostCollection.find({ userEmail: email }).toArray();
+    res.send(myTasks);
+  } catch (error) {
+    res.status(500).send({ error: 'Failed to fetch user tasks' });
+  }
+});
+
+app.post('/myPosts', async (req, res) => {
+  const task = req.body;
+  try {
+    const result = await myPostCollection.insertOne(task);
+    res.status(201).send(result);
+  } catch (error) {
+    console.error('Error inserting task:', error);
+    res.status(500).send({ error: 'Failed to add task' });
+  }
+});
 
 
     // Connect the client to the server	(optional starting in v4.7)
