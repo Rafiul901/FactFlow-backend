@@ -36,6 +36,26 @@ async function run() {
   res.send(users);
 });
 
+//for feature section
+
+app.get('/featured', async (req,res)=>{
+  try{
+    const featuredPosts = await userCollection.find().toArray();
+
+    const sortedPosts = featuredPosts
+    .filter(task=> task.date)
+    .map(task =>({
+     ...task,
+     parsedDate: new Date(task.date)
+    })).sort((a, b) => b.parsedDate - a.parsedDate)
+    .slice(0,6);
+
+    res.send(sortedPosts);
+  
+  } catch (error){
+    res.status(500).send({error: "failed to show"})
+  }
+})
 
 
 
