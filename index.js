@@ -3,7 +3,7 @@ const cors =require('cors');
 const app = express()
 const port = process.env.PORT || 3000
 require('dotenv').config()
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 app.use(cors());
 app.use(express.json());
@@ -84,6 +84,13 @@ app.post('/myPosts', async (req, res) => {
     console.error('Error inserting task:', error);
     res.status(500).send({ error: 'Failed to add task' });
   }
+});
+//delete new post from new collection
+app.delete('/myPosts/:id',async (req,res)=>{
+  const id =req.params.id;
+  const query ={_id: new ObjectId(id)}
+  const result = await myPostCollection.deleteOne(query);
+  res.send(result);
 });
 
 
