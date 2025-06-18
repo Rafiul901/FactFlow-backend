@@ -94,6 +94,46 @@ app.delete('/myPosts/:id',async (req,res)=>{
 });
 
 
+app.get('/myPosts/:id', async (req, res) => {
+  const id = req.params.id;
+  try {
+    const post = await myPostCollection.findOne({ _id: new ObjectId(id) });
+    if (!post) {
+      return res.status(404).send({ error: 'Task not found' });
+    }
+    res.send(post);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send({ error: 'Server error' });
+  }
+});
+
+
+app.put('/myPosts/:id', async(req,res)=>{
+  const id =req.params.id;
+  const filter = {_id: new ObjectId(id)}
+  const options = {upsert: true};
+  const updatedPost =req.body;
+  const updatedDoc ={
+    $set: updatedPost
+  }
+  const result = await myPostCollection.updateOne(filter,updatedDoc,options);
+  res.send(result);
+});
+
+//////
+app.get('/posts/category/:category', async (req, res) => {
+  try {
+    const category = req.params.category;
+    const posts = await userCollection.find({ category: category }).toArray();
+    res.send(posts);
+  } catch (error) {
+    console.error('Error fetching posts by category:', error);
+    res.status(500).send({ error: 'Failed to fetch posts by category' });
+  }
+});
+///////
+
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
     // Send a ping to confirm a successful connection
