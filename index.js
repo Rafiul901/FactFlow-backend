@@ -36,6 +36,8 @@ async function run() {
   res.send(users);
 });
 
+
+
 //for feature section
 
 app.get('/featured', async (req,res)=>{
@@ -99,12 +101,12 @@ app.get('/myPosts/:id', async (req, res) => {
   try {
     const post = await myPostCollection.findOne({ _id: new ObjectId(id) });
     if (!post) {
-      return res.status(404).send({ error: 'Task not found' });
+      return res.status(404).send({ error: 'not found' });
     }
     res.send(post);
   } catch (err) {
     console.error(err);
-    res.status(500).send({ error: 'Server error' });
+    res.status(500).send({ error: ' error' });
   }
 });
 
@@ -128,11 +130,58 @@ app.get('/posts/category/:category', async (req, res) => {
     const posts = await userCollection.find({ category: category }).toArray();
     res.send(posts);
   } catch (error) {
-    console.error('Error fetching posts by category:', error);
-    res.status(500).send({ error: 'Failed to fetch posts by category' });
+    console.error('Error :', error);
+    res.status(500).send({ error: 'Failed' });
   }
 });
 ///////
+
+const likesCollection = client.db("like-data").collection("likes");
+
+app.post('/likes', async (req, res) => {
+  const { article_id, user_id } = req.body;
+
+  // Prevent multiple likes from the same user
+  const alreadyLiked = await likesCollection.findOne({ article_id, user_id });
+
+  if (alreadyLiked) {
+    return res.status(400).send({ error: 'Already liked' });
+  }
+
+  const result = await likesCollection.insertOne(req.body);
+  res.send(result);
+});
+app.get('/likes/:articleId', async (req, res) => {
+  const articleId = req.params.articleId;
+  const count = await likesCollection.countDocuments({ article_id: articleId });
+  res.send({ likeCount: count });
+});
+
+// Add this to your backend for the like check endpoint
+app.get('/likes/check', async (req, res) => {
+  const { article_id, user_id } = req.query;
+  const liked = await likesCollection.findOne({ article_id, user_id });
+  res.send({ liked: !!liked });
+});
+
+
+const commentCollection = client.db("like-data").collection("comments");
+
+app.post('/comments', async (req, res) => {
+  try {
+    const comment = req.body;
+    const result = await commentCollection.insertOne(comment);
+    res.send(result);
+  } catch (err) {
+    res.status(500).send({ error: 'Failed to post comment' });
+  }
+});
+app.get('/comments/:articleId', async (req, res) => {
+  const articleId = req.params.articleId;
+  const comments = await commentCollection.find({ article_id: articleId }).toArray();
+  res.send(comments);
+});
+
 
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
