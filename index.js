@@ -31,10 +31,23 @@ async function run() {
       const userCollection = client.db('fact-flow').collection('posts')
 
 
-         app.get('/posts', async (req, res) => {
-  const users = await userCollection.find().toArray();
-  res.send(users);
+app.get('/posts', async (req, res) => {
+  const { category } = req.query;
+
+  const query = {};
+  if (category) {
+    query.category = category;
+  }
+
+  try {
+    const posts = await userCollection.find(query).toArray();
+    res.send(posts);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send({ error: 'Failed' });
+  }
 });
+
 
 
 
